@@ -9,52 +9,74 @@ To write a python program for creating File Transfer using TCP Sockets Links
 5. In the client side receive the file from server and then write the content into it.
 ## PROGRAM
 ```
-client.py
-import socket 
-s = socket.socket() 
-host = socket.gethostname() 
-port = 60000 
-s.connect((host, port)) 
-s.send("Hello server!".encode()) 
-with open('received_file', 'wb') as f: 
-    while True: 
-        print('receiving data...') 
-        data = s.recv(1024) 
-        print('data=%s', (data)) 
-        if not data: 
-            break 
-        f.write(data) 
-f.close() 
-print('Successfully get the file') 
-s.close() 
-print('connection closed')
-```
-```
-server.py
-import socket                    
-port = 60000                    
-s = socket.socket()              
-host = socket.gethostname()      
-s.bind((host, port))              
-s.listen(5)                      
-while True: 
-    conn, addr = s.accept()      
-    data = conn.recv(1024) 
-    print('Server received', repr(data)) 
-    filename='mytext.txt' 
-    f = open(filename,'rb') 
-    l = f.read(1024) 
-    while (l): 
-       conn.send(l) 
-       print('Sent ',repr(l)) 
-       l = f.read(1024) 
-    f.close() 
-    print('Done sending') 
-    conn.send('Thank you for connecting'.encode()) 
-    conn.close()
+fileserver.py
+
+import socket
+
+# Create socket
+server = socket.socket()
+
+# Bind IP and port
+server.bind(("127.0.0.1", 5555))
+
+# Listen for client
+server.listen(1)
+print("Server waiting for connection...")
+
+# Accept client
+client, addr = server.accept()
+print("Connected to:", addr)
+
+# Ask filename
+filename = input("Enter file name to send: ")
+
+# Open and send file
+with open(filename, "rb") as file:
+    data = file.read()
+    client.send(data)
+
+print("File sent successfully")
+
+# Close connections
+client.close()
+server.close()
+
+fileclient.py
+
+import socket
+
+# Create socket
+client = socket.socket()
+
+# Connect to server
+client.connect(("127.0.0.1", 5555))
+
+# Save file name
+save_name = input("Enter name to save file: ")
+
+# Receive data
+data = client.recv(1000000)
+
+# Save file
+with open(save_name, "wb") as file:
+    file.write(data)
+
+print("File received successfully")
+
+# Close connection
+client.close()
+
 ```
 ## OUPUT
-![image](https://github.com/user-attachments/assets/a403a83f-9b51-446d-8766-2fe8eb65638f)
+
+fileserver.py
+
+<img width="572" height="280" alt="Screenshot 2026-11-17 154721" src="https://github.com/user-attachments/assets/071e47c8-318b-4889-939d-dcb79765828e" />
+
+
+fileclient.py
+
+<img width="597" height="257" alt="Screenshot 2026-11-17 154727" src="https://github.com/user-attachments/assets/30848da9-6994-4e2d-a96f-4c4003e443f4" />
 
 ## RESULT
 Thus, the python program for creating File Transfer using TCP Sockets Links was 
